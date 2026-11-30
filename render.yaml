@@ -1,9 +1,10 @@
 services:
   - type: web
-    name: dns-sentinel
+    name: dns-guard
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: python server.py
     healthCheckPath: /api/summary
     autoDeploy: true
+

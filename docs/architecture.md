@@ -1,6 +1,6 @@
 # Architecture
 
-DNS SENTINEL runs as a single local Python process. `server.py` serves the static browser interface and a JSON API on loopback. The browser fetches summaries, domain analyses, graph data, current settings, and dataset status. Upload and settings actions update the in-memory `Store`, which rebuilds derived structures once and then serves consistent data to every page.
+DNS Guard runs as a single local Python process. `server.py` serves the static browser interface and a JSON API. Locally, it defaults to port 8000; on Render, it binds to the `PORT` environment variable and `0.0.0.0`. The browser fetches summaries, domain analyses, graph data, current settings, and dataset status. Upload and settings actions update the in-memory `Store`, which rebuilds derived structures once and then serves consistent data to every page.
 
 ```text
 CSV or synthetic sample

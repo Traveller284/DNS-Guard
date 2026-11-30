@@ -1,7 +1,7 @@
-# Academic Project Report: DNS SENTINEL
+# Academic Project Report: DNS Guard
 
 ## Abstract
-DNS SENTINEL models DNS communication as relationships among devices, domains, and IP addresses. A custom graph and supporting data structures power an offline investigation interface. Five explainable behavioral rules rank domains using evidence from request records. The project demonstrates how data structures and algorithms can support a practical cybersecurity workflow while keeping the analysis transparent.
+DNS Guard models DNS communication as relationships among devices, domains, and IP addresses. A custom graph and supporting data structures power an offline investigation interface. Five explainable behavioral rules rank domains using evidence from request records. The project demonstrates how data structures and algorithms can support a practical cybersecurity workflow while keeping the analysis transparent.
 
 ## Introduction and problem statement
 DNS is essential to network communication, but DNS records can reveal abnormal behavior such as rapid address rotation, bursts of queries, unusual labels, or many related subdomains. A flat log is difficult to investigate because it hides the relationships between devices, names, and addresses. The problem is to organize records so an analyst can explore those relationships and prioritize unusual behavior.
@@ -14,7 +14,7 @@ DNS is essential to network communication, but DNS records can reveal abnormal b
 - Accept and validate user-provided CSV data.
 
 ## Existing and proposed systems
-A basic spreadsheet or flat log viewer supports filtering but does not naturally express multi-step communication relationships. DNS SENTINEL constructs an adjacency-list graph and dedicated lookup structures, then combines these with frequency-based rules. It is an educational local prototype, not a replacement for a production network sensor.
+A basic spreadsheet or flat log viewer supports filtering but does not naturally express multi-step communication relationships. DNS Guard constructs an adjacency-list graph and dedicated lookup structures, then combines these with frequency-based rules. It is an educational local prototype, not a replacement for a production network sensor.
 
 ## System architecture and data flow
 The Python local server serves a browser UI and JSON endpoints. Records flow through validation, duplicate removal, structure construction, analysis, and presentation. The `docs/architecture.md` file describes the components and flow in more detail.
@@ -47,4 +47,5 @@ The sample is synthetic. No live packet capture, DNS lookup, reputation feeds, o
 Persist datasets and settings in SQLite, use a maintained public-suffix dataset, add streaming ingestion, enrich with approved threat-intelligence feeds, create role-based access and audit logs, and evaluate thresholds against labeled real-world data.
 
 ## Conclusion
-DNS SENTINEL demonstrates a complete workflow connecting DSA implementations to explainable DNS behavior analysis. The graph gives investigators a relationship view, and supporting structures enable search and ranking. The interface makes algorithm results inspectable and supports safe offline demonstrations.
+DNS Guard demonstrates a complete workflow connecting DSA implementations to explainable DNS behavior analysis. The graph gives investigators a relationship view, and supporting structures enable search and ranking. The interface makes algorithm results inspectable and supports safe offline demonstrations.
+

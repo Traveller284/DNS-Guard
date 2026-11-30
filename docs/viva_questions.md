@@ -1,7 +1,7 @@
 # Viva Preparation
 
 ## Short introduction
-DNS SENTINEL is a local DNS log investigation platform. It represents devices, domains, and IP addresses as a graph and uses custom data structures to search, traverse, and rank communication patterns. Its rule-based alerts show evidence and are intended for investigation, not as proof of malicious activity.
+DNS Guard is a local DNS log investigation platform. It represents devices, domains, and IP addresses as a graph and uses custom data structures to search, traverse, and rank communication patterns. Its rule-based alerts show evidence and are intended for investigation, not as proof of malicious activity.
 
 ## Likely questions and answers
 
@@ -38,3 +38,4 @@ DNS SENTINEL is a local DNS log investigation platform. It represents devices, d
 - Search a domain prefix in the Trie and explain character paths.
 - Run merge sort on a selected feature and explain divide/merge.
 - Show request counts and explain why the scan is O(n).
+

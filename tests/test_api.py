@@ -28,7 +28,7 @@ class ApiTests(unittest.TestCase):
     def test_frontend_is_served(self):
         page = urlopen(self.base + '/').read().decode()
         script = urlopen(self.base + '/app.js').read().decode()
-        self.assertIn('DNS SENTINEL', page)
+        self.assertIn('DNS Guard', page)
         self.assertIn('function graphPage()', script)
 
     def test_dsa_api_and_settings_recalculation(self):
@@ -40,7 +40,7 @@ class ApiTests(unittest.TestCase):
         store.settings['frequency_per_minute'] = 30; store.rebuild()
 
     def test_csv_upload_rebuilds_dataset(self):
-        boundary = 'dns-sentinel-test-boundary'
+        boundary = 'dns-guard-test-boundary'
         csv_data = 'device_id,timestamp,domain,ip_address,query_type\nWS-1,2026-11-30T10:00:00Z,upload.test,192.0.2.10,A\n'
         payload = (f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="tiny.csv"\r\n'
                    f'Content-Type: text/csv\r\n\r\n{csv_data}\r\n--{boundary}--\r\n').encode()
@@ -51,3 +51,4 @@ class ApiTests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
