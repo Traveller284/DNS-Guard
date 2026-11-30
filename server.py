@@ -26,16 +26,25 @@ class Handler(SimpleHTTPRequestHandler):
             q=parse_qs(u.query); needle=q.get('q',[''])[0].lower(); risk=q.get('risk',['All'])[0]
             self.send_json([d for d in a['domains'] if needle in d['domain'] and (risk=='All' or d['risk']==risk)])
         elif p=='/api/graph':
-            nodes=[]; edges=[]; g=a['graph']; domains={d['domain']:d for d in a['domains']}
+            nodes=[]; edge_weights={}; g=a['graph']; domains={d['domain']:d for d in a['domains']}
+            ip_counts={}
+            for record in store.rows:
+                key=('domain:'+record['domain'],'ip:'+record['ip_address'])
+                ip_counts[key]=ip_counts.get(key,0)+1
             for vertex,neighbors in g.adj.items():
                 typ,key=vertex.split(':',1)
-                if typ=='device': nodes.append({"id":vertex,"label":key,"type":"device","size":12})
-                elif typ=='ip': nodes.append({"id":vertex,"label":key,"type":"ip","size":9})
-                elif typ=='request': nodes.append({"id":vertex,"label":"REQ "+key,"type":"request","size":5})
-                else:
-                    d=domains[key]; nodes.append({"id":vertex,"label":key,"type":"domain","size":10+min(12,d['requests']//8),"risk":d['risk'],"score":d['risk_score']})
-                for neighbor in neighbors:
-                    if vertex<neighbor: edges.append({"source":vertex,"target":neighbor})
+                if typ=='device':
+                    nodes.append({"id":vertex,"label":key,"type":"device","size":16,"connections":len(neighbors)})
+                    for request in neighbors:
+                        domain=next((item for item in g.adj.get(request,()) if item.startswith('domain:')),None)
+                        if domain: edge_weights[(vertex,domain)]=edge_weights.get((vertex,domain),0)+1
+                elif typ=='ip': nodes.append({"id":vertex,"label":key,"type":"ip","size":9,"connections":len(neighbors)})
+                elif typ=='domain':
+                    d=domains[key]
+                    nodes.append({"id":vertex,"label":key,"type":"domain","size":14,"risk":d['risk'],"score":d['risk_score'],"requests":d['requests']})
+                    for neighbor in neighbors:
+                        if neighbor.startswith('ip:'): edge_weights[(vertex,neighbor)]=ip_counts.get((vertex,neighbor),1)
+            edges=[{"source":source,"target":target,"weight":weight} for (source,target),weight in edge_weights.items()]
             self.send_json({"nodes":nodes,"edges":edges})
         elif p=='/api/settings': self.send_json(store.settings)
         elif p=='/api/dataset': self.send_json({"name":store.name,"records":len(store.rows),"invalid":store.errors,"history":store.history,"synthetic":store.name.startswith('Synthetic')})
@@ -80,6 +89,5 @@ if __name__=='__main__':
     host=os.environ.get('HOST','0.0.0.0')
     print(f'DNS Guard listening on {host}:{port}')
     ThreadingHTTPServer((host,port),Handler).serve_forever()
-
 
 

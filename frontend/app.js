@@ -24,3 +24,35 @@ refresh();window.addEventListener('resize',()=>{if(page==='DNS Graph')drawGraph(
 
 
 
+
+// High-contrast graph view: individual request vertices stay in the DSA graph,
+// while repeated requests are aggregated into readable weighted relationships.
+function graphPage(){
+  $('#app').innerHTML=head('DNS relationship graph','Bright, weighted links show device → domain → IP activity from the custom adjacency-list graph.',`<button class="btn" onclick="resetGraph()">Reset view</button>`)+`<div class="graphlayout"><section class="panel graphpanel"><div class="graphcontrols"><input class="input" placeholder="Find a device, domain, or IP…" value="${esc(search)}" oninput="search=this.value;drawGraph()"><select class="select" onchange="graphFilter=this.value;drawGraph()"><option>All nodes</option><option>Devices</option><option>Domains</option><option>IP addresses</option><option>Suspicious only</option></select><button class="btn" onclick="scale=Math.min(2.5,scale*1.2);drawGraph()">＋</button><button class="btn" onclick="scale=Math.max(.4,scale/1.2);drawGraph()">−</button></div><canvas id="graphCanvas" class="graphcanvas"></canvas></section><aside class="graphside"><section class="panel"><div class="panelhead"><div><h3>Graph legend</h3><p>${(graph.nodes||[]).length} entities · ${(graph.edges||[]).length} weighted links</p></div></div><div class="legenditem"><i class="legendcircle" style="background:#6faaff"></i>Device</div><div class="legenditem"><i class="legendcircle domain"></i>Domain</div><div class="legenditem"><i class="legendcircle ip"></i>IP address</div><div class="footerhint">Brighter links mean repeated requests. Individual request vertices remain available in the DSA traversal explorer.</div></section><section class="panel"><div class="panelhead"><div><h3>Node intelligence</h3><p>Selected relationship details</p></div></div><div id="nodeDetail" class="detailbox">Select a node to inspect its connected devices, domains, IP addresses, and risk evidence.</div></section></aside></div>`;
+  requestAnimationFrame(drawGraph)
+}
+function drawGraph(){
+  let c=$('#graphCanvas');if(!c)return;
+  let rect=c.getBoundingClientRect(),dpr=devicePixelRatio||1,W=rect.width,H=rect.height;
+  c.width=W*dpr;c.height=H*dpr;let ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle='#0a1521';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(82,111,137,.12)';ctx.lineWidth=1;
+  for(let x=24;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=24;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  let nodes=graph.nodes||[],base=nodes.filter(n=>graphFilter==='All nodes'||(graphFilter==='Devices'&&n.type==='device')||(graphFilter==='Domains'&&n.type==='domain')||(graphFilter==='IP addresses'&&n.type==='ip')||(graphFilter==='Suspicious only'&&n.type==='domain'&&n.risk!=='Low'));
+  let q=search.toLowerCase(),matched=q?base.filter(n=>n.label.toLowerCase().includes(q)):base,visible=base;
+  if(q){let ids=new Set(matched.map(n=>n.id));for(let e of graph.edges||[]){if(ids.has(e.source))ids.add(e.target);if(ids.has(e.target))ids.add(e.source)}visible=base.filter(n=>ids.has(n.id))}
+  let ids=new Set(visible.map(n=>n.id)),layers={device:[],domain:[],ip:[]};visible.forEach(n=>layers[n.type]?.push(n));
+  let xAt={device:W*.14,domain:W*.51,ip:W*.87};
+  for(let [type,arr] of Object.entries(layers))arr.forEach((n,i)=>{if(!positions[n.id])positions[n.id]={x:xAt[type],y:(i+1)*H/(arr.length+1)}});
+  ctx.save();ctx.translate(offset.x,offset.y);ctx.translate(W/2,H/2);ctx.scale(scale,scale);ctx.translate(-W/2,-H/2);
+  for(let e of graph.edges||[]){if(!ids.has(e.source)||!ids.has(e.target))continue;let a=positions[e.source],b=positions[e.target];if(!a||!b)continue;let active=!selected||e.source===selected||e.target===selected;ctx.strokeStyle=active?'rgba(132,166,192,.68)':'rgba(78,103,126,.13)';ctx.lineWidth=active?Math.min(3,1.25+Math.log2((e.weight||1)+1)*.32):.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  for(let n of visible){let p=positions[n.id],sel=selected===n.id,color=n.type==='device'?'#6faaff':n.type==='ip'?'#b59bff':n.risk==='High'?'#ff8090':n.risk==='Medium'?'#ffd071':'#49e5d8',radius=n.size/2+(sel?3:0);
+    ctx.save();ctx.shadowColor=color;ctx.shadowBlur=sel?20:10;ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fillStyle=color+'35';ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,Math.max(3,radius-2),0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=sel?2.5:1.4;ctx.strokeStyle=sel?'#ffffff':'rgba(239,248,255,.9)';ctx.stroke();ctx.restore();
+    if(n.type!=='ip'||sel||q){let label=n.label.length>23?n.label.slice(0,21)+'…':n.label;ctx.font='600 10px DM Mono, monospace';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3.2;ctx.strokeStyle='#0a1521';ctx.strokeText(label,p.x,p.y+radius+13);ctx.fillStyle='#f0f7ff';ctx.fillText(label,p.x,p.y+radius+13)}
+  }
+  ctx.restore();
+  c.onpointerdown=e=>{let p=graphPoint(e,c),hit=visible.slice().reverse().find(n=>Math.hypot(positions[n.id].x-p.x,positions[n.id].y-p.y)<Math.max(11,n.size));if(hit){selected=hit.id;drag=hit.id;c.setPointerCapture(e.pointerId);showNode(hit)}else{selected=null;drag='pan'}c.dataset.lastX=e.clientX;c.dataset.lastY=e.clientY};
+  c.onpointermove=e=>{if(!drag)return;let dx=e.clientX-Number(c.dataset.lastX),dy=e.clientY-Number(c.dataset.lastY);if(drag==='pan'){offset.x+=dx;offset.y+=dy}else{positions[drag].x+=dx/scale;positions[drag].y+=dy/scale}c.dataset.lastX=e.clientX;c.dataset.lastY=e.clientY;drawGraph()};
+  c.onpointerup=()=>drag=null;c.onwheel=e=>{e.preventDefault();scale=Math.min(2.5,Math.max(.4,scale*(e.deltaY<0?1.1:.9)));drawGraph()}
+}

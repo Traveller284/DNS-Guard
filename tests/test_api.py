@@ -24,6 +24,9 @@ class ApiTests(unittest.TestCase):
         graph = json.load(urlopen(self.base + '/api/graph'))
         self.assertEqual(summary['records'], 198)
         self.assertGreater(len(graph['nodes']), 0)
+        self.assertEqual({node['type'] for node in graph['nodes']}, {'device', 'domain', 'ip'})
+        self.assertTrue(graph['edges'])
+        self.assertTrue(all(edge['weight'] >= 1 for edge in graph['edges']))
 
     def test_frontend_is_served(self):
         page = urlopen(self.base + '/').read().decode()
