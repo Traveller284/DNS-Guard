@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: dns-sentinel
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /api/summary
+    autoDeploy: true

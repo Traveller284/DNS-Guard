@@ -1,0 +1,1 @@
+# DNS SENTINEL uses only the Python standard library; no pip installs are required.
