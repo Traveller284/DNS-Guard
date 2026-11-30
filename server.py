@@ -42,7 +42,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif p=='/api/sample.csv':
             from backend.engine import sample_rows
             buff=io.StringIO(); fields=['device_id','timestamp','domain','ip_address','query_type','response_code']; writer=csv.DictWriter(buff,fieldnames=fields); writer.writeheader(); writer.writerows(sample_rows()); data=buff.getvalue().encode()
-            self.send_response(200); self.send_header('Content-Type','text/csv'); self.send_header('Content-Disposition','attachment; filename="dns_sentinel_sample.csv"'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
+            self.send_response(200); self.send_header('Content-Type','text/csv'); self.send_header('Content-Disposition','attachment; filename="dns_guard_sample.csv"'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
         elif p.startswith('/api/'): self.send_json({"error":"Not found"},404)
         else: super().do_GET()
     def do_POST(self):
@@ -80,4 +80,6 @@ if __name__=='__main__':
     host=os.environ.get('HOST','0.0.0.0')
     print(f'DNS Guard listening on {host}:{port}')
     ThreadingHTTPServer((host,port),Handler).serve_forever()
+
+
 
