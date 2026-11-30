@@ -41,11 +41,13 @@ The graph, hash map, Trie, and merge sort are implemented in `backend/dsa.py`. T
 Automated tests in `tests/test_core.py` exercise graph insertion/traversal/path, hash collisions/update/deletion, Trie exact/prefix search, merge sort including empty and duplicate input, five rule signals, and CSV valid/invalid/missing-column cases. Run the command in README to reproduce results.
 
 ## Limitations
-The sample is synthetic. No live packet capture, DNS lookup, reputation feeds, or machine learning is used. Registrable-domain grouping only approximates the Public Suffix List. The server is loopback-only and session data/settings are memory-resident. The frequency model can flag legitimate bursts; operators must review evidence and tune thresholds.
+The sample is synthetic. No live packet capture, DNS lookup, reputation feeds, or machine learning is used. Registrable-domain grouping only approximates the Public Suffix List. Locally the server listens on loopback; on Render it binds to 0.0.0.0 and PORT. Session data and settings are memory-resident. The frequency model can flag legitimate bursts; operators must review evidence and tune thresholds.
 
 ## Future scope
 Persist datasets and settings in SQLite, use a maintained public-suffix dataset, add streaming ingestion, enrich with approved threat-intelligence feeds, create role-based access and audit logs, and evaluate thresholds against labeled real-world data.
 
 ## Conclusion
 DNS Guard demonstrates a complete workflow connecting DSA implementations to explainable DNS behavior analysis. The graph gives investigators a relationship view, and supporting structures enable search and ranking. The interface makes algorithm results inspectable and supports safe offline demonstrations.
+
+
 
