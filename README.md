@@ -1,4 +1,4 @@
-# DNS SENTINEL
+# DNS Guard
 
 Graph-Based Detection of Suspicious DNS Communication
 
