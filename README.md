@@ -49,5 +49,7 @@ Run `python -m unittest discover -s tests -v`. It covers core data structures, t
 
 ## Interpretation and limits
 
-This is a rule-based educational demonstration, not an enterprise IDS. DNS tunnel detection is an indicator assembled from multiple observed characteristics, not a confirmation. Root-domain grouping uses a small explicit set of common multi-label public suffixes and otherwise falls back to the final two labels; this is an approximation, not a complete Public Suffix List. No external threat intelligence, passive DNS, or live packet capture is used. Data and settings are in memory, not persisted between restarts. The server binds to loopback only.
+This is a rule-based educational demonstration, not an enterprise IDS. DNS tunnel detection is an indicator assembled from multiple observed characteristics, not a confirmation. Root-domain grouping uses a small explicit set of common multi-label public suffixes and otherwise falls back to the final two labels; this is an approximation, not a complete Public Suffix List. No external threat intelligence, passive DNS, or live packet capture is used. Data and settings are in memory, not persisted between restarts. Locally the server listens on loopback; on Render it binds to 0.0.0.0 and the PORT environment variable.
+
+
 
